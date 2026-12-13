@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getApp, getApps, initializeApp, type FirebaseOptions } from 'firebase/app';
-import { getAI, getGenerativeModel, GoogleAIBackend } from 'firebase/ai';
+import { getAI, getGenerativeModel, GoogleAIBackend, ThinkingLevel } from 'firebase/ai';
 // En React Native, Metro resuelve "firebase/auth" a la versión que expone getReactNativePersistence.
 import { connectAuthEmulator, getAuth, getReactNativePersistence, initializeAuth, type Auth } from 'firebase/auth';
 import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore';
@@ -41,5 +41,6 @@ if (process.env.EXPO_PUBLIC_USAR_EMULADOR === '1') {
 const ai = getAI(app, { backend: new GoogleAIBackend() });
 export const modeloGemini = getGenerativeModel(ai, {
   model: process.env.EXPO_PUBLIC_GEMINI_MODEL || 'gemini-3.6-flash',
-  generationConfig: { maxOutputTokens: 400, temperature: 0.4 },
+  // Tareas cortas: razonamiento bajo y margen de tokens suficiente para el razonamiento + la respuesta.
+  generationConfig: { maxOutputTokens: 2048, temperature: 0.4, thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } },
 });

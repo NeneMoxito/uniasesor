@@ -4,7 +4,7 @@ import { Text, View } from 'react-native';
 
 import { colores } from '@/components/tema';
 import { Boton, Cargando, Tarjeta, estilos } from '@/components/ui';
-import { obtenerCita } from '@/lib/citas';
+import { escucharCita } from '@/lib/citas';
 import { formatoLargo } from '@/lib/fechas';
 import type { Cita } from '@/lib/types';
 
@@ -12,11 +12,9 @@ export default function Confirmacion() {
   const { citaId, reprogramada } = useLocalSearchParams<{ citaId: string; reprogramada?: string }>();
   const [cita, setCita] = useState<Cita | null | undefined>(undefined);
 
-  useEffect(() => {
-    obtenerCita(String(citaId))
-      .then(setCita)
-      .catch(() => setCita(null));
-  }, [citaId]);
+  // Se escucha en tiempo real para mostrar siempre la versión confirmada por el servidor
+  // (una lectura simple podía devolver la copia en caché previa a la reprogramación).
+  useEffect(() => escucharCita(String(citaId), setCita, () => setCita(null)), [citaId]);
 
   if (cita === undefined) return <Cargando />;
 
