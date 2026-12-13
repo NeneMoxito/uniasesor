@@ -125,9 +125,6 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Ejecutar app en el emulador
         uses: reactivecircus/android-emulator-runner@v2
-        env:
-          CORREO_PRUEBA: ${{ secrets.CORREO_PRUEBA }}
-          PASS_PRUEBA: ${{ secrets.PASS_PRUEBA }}
         with:
           api-level: 34
           target: google_apis
