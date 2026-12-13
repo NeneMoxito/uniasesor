@@ -2,8 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getApp, getApps, initializeApp, type FirebaseOptions } from 'firebase/app';
 import { getAI, getGenerativeModel, GoogleAIBackend } from 'firebase/ai';
 // En React Native, Metro resuelve "firebase/auth" a la versión que expone getReactNativePersistence.
-import { getAuth, getReactNativePersistence, initializeAuth, type Auth } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore';
+import { connectAuthEmulator, getAuth, getReactNativePersistence, initializeAuth, type Auth } from 'firebase/auth';
+import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore';
 
 const firebaseConfig: FirebaseOptions = {
   apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY,
@@ -30,6 +30,13 @@ function crearAuth(): Auth {
 
 export const auth = crearAuth();
 export const db = getFirestore(app);
+
+// Solo para desarrollo y pruebas: usa los emuladores locales de Firebase en lugar de la nube.
+if (process.env.EXPO_PUBLIC_USAR_EMULADOR === '1') {
+  const host = process.env.EXPO_PUBLIC_EMULADOR_HOST || '127.0.0.1';
+  connectAuthEmulator(auth, `http://${host}:9099`, { disableWarnings: true });
+  connectFirestoreEmulator(db, host, 8080);
+}
 
 const ai = getAI(app, { backend: new GoogleAIBackend() });
 export const modeloGemini = getGenerativeModel(ai, {
