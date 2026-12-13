@@ -1,0 +1,47 @@
+digraph G {
+  graph [rankdir=TB, fontname="DejaVu Sans", fontsize=12, nodesep=0.35, ranksep=0.45, bgcolor="white", pad=0.3, dpi=200, compound=true];
+  node  [fontname="DejaVu Sans", fontsize=10, shape=box, style="rounded,filled", fillcolor="#FFFFFF", color="#1E3A8A", penwidth=1.3];
+  edge  [fontname="DejaVu Sans", fontsize=9, color="#475569"];
+
+  inicio [label="Usuario autenticado\n(Firebase Auth)", shape=oval, fillcolor="#1E3A8A", fontcolor="white"];
+
+  subgraph cluster_c {
+    label="CREATE · Agendar asesoría (RF-04)"; style="rounded,filled"; fillcolor="#ECFDF5"; color="#86EFAC";
+    c1 [label="Elige docente, asignatura,\nfecha y horario libre"];
+    c2 [label="Escribe el tema\n(opcional: mejorar con Gemini)", fillcolor="#EDE9FE", color="#7C3AED"];
+    c3 [label="¿Horario libre?", shape=diamond, style=filled, fillcolor="#FEF9C3"];
+    c4 [label="Transacción:\ncrea horarios_ocupados/{id}\n+ crea citas/{id}"];
+    c5 [label="Pantalla Confirmación"];
+    c1 -> c2 -> c3; c3 -> c4 [label="sí"]; c4 -> c5;
+    c3 -> c1 [label="no: elegir otro", style=dashed];
+  }
+
+  subgraph cluster_r {
+    label="READ · Consultar (RF-02, RF-03, RF-05)"; style="rounded,filled"; fillcolor="#EFF6FF"; color="#93C5FD";
+    r1 [label="Avisos y docentes\n(getDocs / onSnapshot)"];
+    r2 [label="Mis citas: Próximas e Historial\n(consulta alumnoId == uid,\nen tiempo real)"];
+  }
+
+  subgraph cluster_u {
+    label="UPDATE · Gestión de citas (RF-05)"; style="rounded,filled"; fillcolor="#FFFBEB"; color="#FCD34D";
+    u1 [label="Reprogramar:\nlibera horario anterior,\nbloquea el nuevo y\nactualiza fecha/hora/tema"];
+    u2 [label="Cancelar:\nestado = «cancelada»\n+ libera horario"];
+    u3 [label="Perfil y preferencias\nde notificación (RF-06)"];
+  }
+
+  subgraph cluster_d {
+    label="DELETE · Borrado"; style="rounded,filled"; fillcolor="#FEF2F2"; color="#FCA5A5";
+    d1 [label="Eliminar cita del historial\n(deleteDoc)"];
+    d2 [label="Docente: eliminar aviso"];
+  }
+
+  reglas [label="Reglas de Firestore validan: sesión activa · dueño del documento ·\nrol docente · formato de datos · horario único", shape=note, fillcolor="#FEF3C7", color="#B45309"];
+  db [label="Cloud Firestore", shape=cylinder, fillcolor="#FFF7ED", color="#EA580C"];
+
+  inicio -> c1; inicio -> r1; inicio -> r2;
+  r2 -> u1 [label="abrir cita"]; r2 -> u2; r2 -> d1;
+  inicio -> u3;
+  r1 -> d2 [label="rol docente"];
+  c4 -> reglas [lhead=""]; u1 -> reglas; u2 -> reglas; u3 -> reglas; d1 -> reglas; d2 -> reglas; r2 -> reglas [style=dashed];
+  reglas -> db;
+}

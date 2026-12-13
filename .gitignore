@@ -39,3 +39,9 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# variables de entorno con llaves de Firebase
+.env
+
+# reportes de seguridad
+reportes/*.json

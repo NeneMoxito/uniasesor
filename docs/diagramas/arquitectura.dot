@@ -1,0 +1,32 @@
+digraph G {
+  graph [rankdir=LR, fontname="DejaVu Sans", fontsize=12, nodesep=0.5, ranksep=0.9, bgcolor="white", pad=0.3, dpi=200];
+  node  [fontname="DejaVu Sans", fontsize=11, shape=box, style="rounded,filled", fillcolor="#FFFFFF", color="#1E3A8A", penwidth=1.4];
+  edge  [fontname="DejaVu Sans", fontsize=9, color="#475569"];
+
+  subgraph cluster_movil {
+    label="Dispositivo móvil (Android / iOS)"; style="rounded,filled"; fillcolor="#EFF6FF"; color="#93C5FD";
+    ui   [label="Interfaces UniAsesor\n(Expo Router: pestañas + pilas)"];
+    svc  [label="Capa de servicios\nlib/usuarios · avisos · citas · ia"];
+    cache[label="Sesión local\n(AsyncStorage)", fillcolor="#F8FAFC"];
+    ui -> svc [label="acciones del usuario"];
+    svc -> cache [style=dashed, label="persistencia\nde sesión"];
+  }
+
+  subgraph cluster_firebase {
+    label="Google Firebase (nube)"; style="rounded,filled"; fillcolor="#FFF7ED"; color="#FDBA74";
+    auth [label="Firebase Authentication\n(correo y contraseña)"];
+    rules[label="Reglas de seguridad\n(firestore.rules)", fillcolor="#FEF3C7"];
+    fs   [label="Cloud Firestore\nusuarios · docentes · avisos\ncitas · horarios_ocupados", shape=cylinder];
+    ailogic [label="Firebase AI Logic\n(proxy seguro)"];
+  }
+
+  gemini [label="Google Gemini\n(modelo de IA generativa)", fillcolor="#EDE9FE", color="#7C3AED"];
+  eas [label="EAS Build\n(compila APK)", fillcolor="#F1F5F9", color="#64748B"];
+
+  svc -> auth   [label="RF-01 iniciar sesión / registro"];
+  svc -> rules  [label="CRUD (HTTPS + token)"];
+  rules -> fs   [label="permitido"];
+  svc -> ailogic [label="redactar tema /\nresumir aviso"];
+  ailogic -> gemini [label="generateContent"];
+  eas -> ui [style=dashed, label="instalable .apk"];
+}

@@ -1,0 +1,231 @@
+
+> uniasesor@1.0.0 test:reglas
+> firebase emulators:exec --only firestore --project demo-uniasesor "node --test pruebas/*.test.mjs"
+
+⬢  emulators: firebase-tools will drop support for Java version < 25 soon in firebase-tools@16. Please install a JDK at version 25 or above to get a compatible runtime.
+✔  firestore: Firestore Emulator was started in standard edition.
+✔  firestore: Firestore Emulator UI websocket is running on 9150.
+TAP version 13
+# Subtest: Autenticación obligatoria
+    # Subtest: un usuario sin sesión NO puede leer avisos
+    ok 1 - un usuario sin sesión NO puede leer avisos
+      ---
+      duration_ms: 478.429683
+      type: 'test'
+      ...
+    # Subtest: un usuario sin sesión NO puede leer citas
+    ok 2 - un usuario sin sesión NO puede leer citas
+      ---
+      duration_ms: 152.127272
+      type: 'test'
+      ...
+    # Subtest: un usuario autenticado SÍ puede leer avisos
+    ok 3 - un usuario autenticado SÍ puede leer avisos
+      ---
+      duration_ms: 106.379604
+      type: 'test'
+      ...
+    1..3
+ok 1 - Autenticación obligatoria
+  ---
+  duration_ms: 1666.873734
+  type: 'suite'
+  ...
+# [2026-12-13T23:10:44.683Z]  @firebase/firestore: Firestore (13.5.0): GrpcConnection RPC 'Write' stream 0x34f2a2dd error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L38, evaluation error at L43:24 for 'update' @ L43, false for 'create' @ L38
+# Subtest: Perfiles (escalamiento de privilegios)
+    # Subtest: al registrarse NO puede asignarse el rol docente
+    ok 1 - al registrarse NO puede asignarse el rol docente
+      ---
+      duration_ms: 140.377881
+      type: 'test'
+      ...
+    # Subtest: al registrarse SÍ puede crear su perfil de estudiante
+    ok 2 - al registrarse SÍ puede crear su perfil de estudiante
+      ---
+      duration_ms: 81.02015
+      type: 'test'
+      ...
+# [2026-12-13T23:10:44.845Z]  @firebase/firestore: Firestore (13.5.0): GrpcConnection RPC 'Write' stream 0x34f2a2e1 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L43:24 for 'update' @ L43, false for 'update' @ L43
+    # Subtest: un estudiante NO puede cambiar su rol a docente
+    ok 3 - un estudiante NO puede cambiar su rol a docente
+      ---
+      duration_ms: 79.993591
+      type: 'test'
+      ...
+    # Subtest: un estudiante NO puede leer el perfil de otro usuario
+    ok 4 - un estudiante NO puede leer el perfil de otro usuario
+      ---
+      duration_ms: 61.232584
+      type: 'test'
+      ...
+    1..4
+ok 2 - Perfiles (escalamiento de privilegios)
+  ---
+  duration_ms: 363.322209
+  type: 'suite'
+  ...
+# Subtest: CRUD de citas
+    # Subtest: CREATE: SÍ puede crear una cita propia válida
+    ok 1 - CREATE: SÍ puede crear una cita propia válida
+      ---
+      duration_ms: 72.705625
+      type: 'test'
+      ...
+# [2026-12-13T23:10:45.044Z]  @firebase/firestore: Firestore (13.5.0): GrpcConnection RPC 'Write' stream 0x34f2a2e7 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L79, false for 'update' @ L83
+    # Subtest: CREATE: NO puede crear una cita a nombre de otro alumno
+    ok 2 - CREATE: NO puede crear una cita a nombre de otro alumno
+      ---
+      duration_ms: 65.4968
+      type: 'test'
+      ...
+# [2026-12-13T23:10:45.110Z]  @firebase/firestore: Firestore (13.5.0): GrpcConnection RPC 'Write' stream 0x34f2a2e9 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L79, false for 'update' @ L83
+# [2026-12-13T23:10:45.135Z]  @firebase/firestore: Firestore (13.5.0): GrpcConnection RPC 'Write' stream 0x34f2a2ea error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L79, false for 'update' @ L83
+    # Subtest: CREATE: NO acepta datos inválidos (tema vacío, hora mal formada)
+    ok 3 - CREATE: NO acepta datos inválidos (tema vacío, hora mal formada)
+      ---
+      duration_ms: 89.925404
+      type: 'test'
+      ...
+    # Subtest: READ: SÍ puede consultar sus propias citas
+    ok 4 - READ: SÍ puede consultar sus propias citas
+      ---
+      duration_ms: 105.659934
+      type: 'test'
+      ...
+    # Subtest: READ: NO puede leer la cita de otro alumno
+    ok 5 - READ: NO puede leer la cita de otro alumno
+      ---
+      duration_ms: 70.813107
+      type: 'test'
+      ...
+    # Subtest: UPDATE: SÍ puede reprogramar su cita
+    ok 6 - UPDATE: SÍ puede reprogramar su cita
+      ---
+      duration_ms: 67.482404
+      type: 'test'
+      ...
+# [2026-12-13T23:10:45.442Z]  @firebase/firestore: Firestore (13.5.0): GrpcConnection RPC 'Write' stream 0x34f2a2f2 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L83:24 for 'update' @ L83, false for 'update' @ L83
+    # Subtest: UPDATE: NO puede transferir su cita a otro alumno
+    ok 7 - UPDATE: NO puede transferir su cita a otro alumno
+      ---
+      duration_ms: 62.427325
+      type: 'test'
+      ...
+# [2026-12-13T23:10:45.497Z]  @firebase/firestore: Firestore (13.5.0): GrpcConnection RPC 'Write' stream 0x34f2a2f4 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L83:24 for 'update' @ L83, false for 'update' @ L83
+    # Subtest: UPDATE: NO puede modificar la cita de otro alumno
+    ok 8 - UPDATE: NO puede modificar la cita de otro alumno
+      ---
+      duration_ms: 55.391544
+      type: 'test'
+      ...
+# [2026-12-13T23:10:45.553Z]  @firebase/firestore: Firestore (13.5.0): GrpcConnection RPC 'Write' stream 0x34f2a2f6 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L87:24 for 'delete' @ L87, false for 'delete' @ L87
+    # Subtest: DELETE: NO puede borrar la cita de otro alumno
+    ok 9 - DELETE: NO puede borrar la cita de otro alumno
+      ---
+      duration_ms: 55.979837
+      type: 'test'
+      ...
+    # Subtest: DELETE: SÍ puede borrar su propia cita
+    ok 10 - DELETE: SÍ puede borrar su propia cita
+      ---
+      duration_ms: 54.513127
+      type: 'test'
+      ...
+    1..10
+ok 3 - CRUD de citas
+  ---
+  duration_ms: 701.186741
+  type: 'suite'
+  ...
+# Subtest: Horarios ocupados (doble reserva)
+    # Subtest: SÍ se puede reservar un horario libre con id docente_fecha_hora
+    ok 1 - SÍ se puede reservar un horario libre con id docente_fecha_hora
+      ---
+      duration_ms: 58.538146
+      type: 'test'
+      ...
+# [2026-12-13T23:10:45.730Z]  @firebase/firestore: Firestore (13.5.0): GrpcConnection RPC 'Write' stream 0x34f2a2fc error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L94, false for 'update' @ L102, false for 'update' @ L102
+    # Subtest: NO se puede sobrescribir un horario ya reservado por otro alumno
+    ok 2 - NO se puede sobrescribir un horario ya reservado por otro alumno
+      ---
+      duration_ms: 63.734911
+      type: 'test'
+      ...
+# [2026-12-13T23:10:45.792Z]  @firebase/firestore: Firestore (13.5.0): GrpcConnection RPC 'Write' stream 0x34f2a2fe error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L101:24 for 'delete' @ L101, false for 'delete' @ L101
+    # Subtest: NO se puede liberar el horario de otro alumno
+    ok 3 - NO se puede liberar el horario de otro alumno
+      ---
+      duration_ms: 61.125756
+      type: 'test'
+      ...
+# [2026-12-13T23:10:45.847Z]  @firebase/firestore: Firestore (13.5.0): GrpcConnection RPC 'Write' stream 0x34f2a300 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L94, false for 'update' @ L102
+    # Subtest: NO se acepta un id de horario que no coincide con docente_fecha_hora
+    ok 4 - NO se acepta un id de horario que no coincide con docente_fecha_hora
+      ---
+      duration_ms: 55.307061
+      type: 'test'
+      ...
+    1..4
+ok 4 - Horarios ocupados (doble reserva)
+  ---
+  duration_ms: 239.087531
+  type: 'suite'
+  ...
+# [2026-12-13T23:10:45.914Z]  @firebase/firestore: Firestore (13.5.0): GrpcConnection RPC 'Write' stream 0x34f2a302 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L53:32 for 'create' @ L53, evaluation error at L53:32 for 'update' @ L53, false for 'create' @ L53
+# Subtest: Avisos (solo docentes)
+    # Subtest: un estudiante NO puede publicar avisos
+    ok 1 - un estudiante NO puede publicar avisos
+      ---
+      duration_ms: 67.225443
+      type: 'test'
+      ...
+# [2026-12-13T23:10:45.969Z]  @firebase/firestore: Firestore (13.5.0): GrpcConnection RPC 'Write' stream 0x34f2a304 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L58:24 for 'delete' @ L58, false for 'delete' @ L58
+    # Subtest: un estudiante NO puede borrar avisos
+    ok 2 - un estudiante NO puede borrar avisos
+      ---
+      duration_ms: 54.810561
+      type: 'test'
+      ...
+    # Subtest: un docente SÍ puede crear, editar y borrar avisos
+    ok 3 - un docente SÍ puede crear, editar y borrar avisos
+      ---
+      duration_ms: 110.482771
+      type: 'test'
+      ...
+# [2026-12-13T23:10:46.158Z]  @firebase/firestore: Firestore (13.5.0): GrpcConnection RPC 'Write' stream 0x34f2a30a error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L53, false for 'update' @ L53
+    # Subtest: un docente NO puede publicar un aviso con categoría inválida
+    ok 4 - un docente NO puede publicar un aviso con categoría inválida
+      ---
+      duration_ms: 77.808844
+      type: 'test'
+      ...
+    1..4
+ok 5 - Avisos (solo docentes)
+  ---
+  duration_ms: 310.665124
+  type: 'suite'
+  ...
+1..5
+# tests 25
+# suites 5
+# pass 25
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3508.0384
+✔  Script exited successfully (code 0)

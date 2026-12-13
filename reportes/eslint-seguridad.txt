@@ -1,0 +1,14 @@
+
+/home/user/work/uniasesor/src/app/docente/[id].tsx
+  49:47  warning  Generic Object Injection Sink  security/detect-object-injection
+
+/home/user/work/uniasesor/src/components/ui.tsx
+   32:17  warning  Variable Assigned to Object Injection Sink  security/detect-object-injection
+  104:26  warning  Generic Object Injection Sink               security/detect-object-injection
+
+/home/user/work/uniasesor/src/lib/validacion.ts
+  44:7   warning  Generic Object Injection Sink  security/detect-object-injection
+  44:28  warning  Generic Object Injection Sink  security/detect-object-injection
+
+✖ 5 problems (0 errors, 5 warnings)
+

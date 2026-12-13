@@ -1,0 +1,105 @@
+rules_version = '2';
+
+// Reglas de seguridad de Cloud Firestore para UniAsesor.
+// Principio de mínimo privilegio: todo lo que no se permite explícitamente queda denegado.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function autenticado() {
+      return request.auth != null;
+    }
+
+    function esDueno(uid) {
+      return autenticado() && request.auth.uid == uid;
+    }
+
+    function esDocente() {
+      return autenticado()
+        && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid))
+        && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol == 'docente';
+    }
+
+    function textoValido(valor, min, max) {
+      return valor is string && valor.size() >= min && valor.size() <= max;
+    }
+
+    function fechaValida(valor) {
+      return valor is string && valor.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function horaValida(valor) {
+      return valor is string && valor.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+    }
+
+    // ---------- Perfiles de usuario ----------
+    match /usuarios/{uid} {
+      allow read: if esDueno(uid);
+      // Al registrarse, el rol siempre es "estudiante" (no se puede autoasignar "docente").
+      allow create: if esDueno(uid)
+        && request.resource.data.rol == 'estudiante'
+        && textoValido(request.resource.data.nombre, 3, 80)
+        && textoValido(request.resource.data.carrera, 3, 80);
+      // Se pueden editar los datos propios, pero nunca el rol ni el correo.
+      allow update: if esDueno(uid)
+        && request.resource.data.rol == resource.data.rol
+        && request.resource.data.correo == resource.data.correo
+        && textoValido(request.resource.data.nombre, 3, 80);
+      allow delete: if false;
+    }
+
+    // ---------- Avisos institucionales (CRUD solo para docentes) ----------
+    match /avisos/{avisoId} {
+      allow read: if autenticado();
+      allow create, update: if esDocente()
+        && textoValido(request.resource.data.titulo, 5, 120)
+        && textoValido(request.resource.data.area, 3, 80)
+        && textoValido(request.resource.data.contenido, 10, 2000)
+        && request.resource.data.categoria in ['Académico', 'Becas', 'Trámites', 'Eventos', 'Urgente'];
+      allow delete: if esDocente();
+    }
+
+    // ---------- Catálogo de docentes ----------
+    match /docentes/{docenteId} {
+      allow read: if autenticado();
+      allow write: if esDocente();
+    }
+
+    // ---------- Citas (CRUD del alumno sobre sus propias citas) ----------
+    match /citas/{citaId} {
+      function citaValida(d) {
+        return d.alumnoId == request.auth.uid
+          && d.estado in ['programada', 'cancelada']
+          && fechaValida(d.fecha)
+          && horaValida(d.hora)
+          && textoValido(d.tema, 5, 300)
+          && d.docenteId is string;
+      }
+
+      allow read: if autenticado() && resource.data.alumnoId == request.auth.uid;
+      allow create: if autenticado()
+        && citaValida(request.resource.data)
+        && request.resource.data.estado == 'programada';
+      // No se puede transferir la cita a otro alumno ni cambiar de docente.
+      allow update: if autenticado()
+        && resource.data.alumnoId == request.auth.uid
+        && citaValida(request.resource.data)
+        && request.resource.data.docenteId == resource.data.docenteId;
+      allow delete: if autenticado() && resource.data.alumnoId == request.auth.uid;
+    }
+
+    // ---------- Horarios ocupados (evita reservas duplicadas) ----------
+    match /horarios_ocupados/{horarioId} {
+      allow read: if autenticado();
+      // El id del documento debe coincidir con docente_fecha_hora para que sea único.
+      allow create: if autenticado()
+        && request.resource.data.alumnoId == request.auth.uid
+        && fechaValida(request.resource.data.fecha)
+        && horaValida(request.resource.data.hora)
+        && horarioId == request.resource.data.docenteId + '_' + request.resource.data.fecha + '_'
+             + request.resource.data.hora.replace(':', '');
+      // Borrar un horario que ya no existe no es error (resource == null).
+      allow delete: if autenticado() && (resource == null || resource.data.alumnoId == request.auth.uid);
+      allow update: if false;
+    }
+  }
+}
