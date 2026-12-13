@@ -45,3 +45,6 @@ yarn-error.*
 
 # reportes de seguridad
 reportes/*.json
+
+# logs de Firebase
+*-debug.log
