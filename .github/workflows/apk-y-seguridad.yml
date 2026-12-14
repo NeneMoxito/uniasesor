@@ -108,6 +108,12 @@ jobs:
         with:
           name: reporte-mobsf
           path: mobsf/
+      - name: Adjuntar reporte a la versión
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd mobsf && zip -q ../reporte-mobsf.zip * && cd ..
+          gh release upload "v1.0.${{ github.run_number }}" reporte-mobsf.zip mobsf/reporte-mobsf.pdf --clobber
 
   emulador:
     name: Prueba dinámica en emulador Android
@@ -136,3 +142,10 @@ jobs:
         with:
           name: prueba-emulador
           path: emulador/
+      - name: Adjuntar evidencias a la versión
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          zip -qr prueba-emulador.zip emulador
+          gh release upload "v1.0.${{ github.run_number }}" prueba-emulador.zip --clobber
