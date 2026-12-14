@@ -68,9 +68,18 @@ jobs:
         run: npx expo prebuild --platform android --no-install
       - name: Compilar APK de release
         working-directory: android
-        run: ./gradlew assembleRelease --no-daemon
-      - name: Renombrar APK
-        run: cp android/app/build/outputs/apk/release/app-release.apk UniAsesor.apk
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,x86_64
+      - name: Firmar APK con llave propia (RSA 2048, SHA-256)
+        run: |
+          keytool -genkeypair -v -keystore uniasesor.jks -alias uniasesor -keyalg RSA -keysize 2048 \
+            -sigalg SHA256withRSA -validity 10000 -storepass "${{ github.run_id }}x" -keypass "${{ github.run_id }}x" \
+            -dname "CN=UniAsesor, OU=Proyecto integrador, O=UVM, C=MX"
+          APKSIGNER=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)apksigner
+          $APKSIGNER sign --ks uniasesor.jks --ks-key-alias uniasesor --ks-pass pass:${{ github.run_id }}x \
+            --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true \
+            --out UniAsesor.apk android/app/build/outputs/apk/release/app-release.apk
+          $APKSIGNER verify --print-certs UniAsesor.apk | head -5
+          rm uniasesor.jks
       - uses: actions/upload-artifact@v4
         with:
           name: apk
@@ -135,6 +144,7 @@ jobs:
           api-level: 34
           target: google_apis
           arch: x86_64
+          profile: pixel_6
           disable-animations: true
           script: bash scripts/prueba-emulador.sh UniAsesor.apk
       - uses: actions/upload-artifact@v4
